@@ -33,17 +33,58 @@ final class Listen implements Method
             'notifications' => $subscription->notifications() ?: (object) [],
         ]);
 
-        if (! $subscription->isEmpty()) {
-            foreach ($this->source->notificationsFor($subscription) as $notification) {
-                if (($frame = $this->toNotification($notification, $subscription)) instanceof JsonRpcResponse) {
-                    yield $frame;
-                }
-            }
+        if (! $subscription->isEmpty() && ! (yield from $this->stream($subscription))) {
+            // The client is gone: there is nobody left to send the result to.
+            return;
         }
 
         yield JsonRpcResponse::result($request->id, [
             '_meta' => [MetaKey::SUBSCRIPTION_ID->value => $subscription->id],
         ]);
+    }
+
+    /**
+     * Relay the hook's notifications until it ends, the max duration is reached or the client leaves.
+     *
+     * Every item the hook yields, a notification or a null tick, gives control back here, so the
+     * stream never waits on the hook to write its heartbeat or to notice a gone client.
+     *
+     * @return Generator<int, JsonRpcResponse, mixed, bool> false when the client left
+     */
+    private function stream(Subscription $subscription): Generator
+    {
+        $options = $this->source->options;
+        $start = microtime(true);
+        $lastWrite = $start;
+
+        foreach ($this->source->notificationsFor($subscription) as $item) {
+            if (($frame = $this->toNotification($item, $subscription)) instanceof JsonRpcResponse) {
+                yield $frame;
+
+                $lastWrite = microtime(true);
+            }
+
+            if ($this->source->aborted()) {
+                return false;
+            }
+
+            $now = microtime(true);
+
+            if ($options->heartbeatInterval > 0 && $now - $lastWrite >= $options->heartbeatInterval) {
+                $this->source->heartbeat();
+                $lastWrite = $now;
+
+                if ($this->source->aborted()) {
+                    return false;
+                }
+            }
+
+            if ($options->maxDuration > 0 && $now - $start >= $options->maxDuration) {
+                break;
+            }
+        }
+
+        return true;
     }
 
     private function toNotification(mixed $notification, Subscription $subscription): ?JsonRpcResponse
