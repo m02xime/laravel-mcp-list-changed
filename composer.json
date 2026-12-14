@@ -1,0 +1,58 @@
+{
+    "name": "m02xime/laravel-mcp-list-changed",
+    "description": "Stream MCP list changed notifications (tools, prompts, resources) from Laravel MCP servers over subscriptions/listen.",
+    "keywords": [
+        "laravel",
+        "mcp",
+        "model-context-protocol",
+        "list-changed",
+        "notifications"
+    ],
+    "homepage": "https://github.com/m02xime/laravel-mcp-list-changed",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Maxime",
+            "homepage": "https://github.com/m02xime"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "laravel/mcp": "^1.4"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.20",
+        "orchestra/testbench": "^10.8|^11.0",
+        "pestphp/pest": "^3.8.5|^4.3.2",
+        "phpstan/phpstan": "^2.1.27"
+    },
+    "autoload": {
+        "psr-4": {
+            "M02xime\\McpListChanged\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "M02xime\\McpListChanged\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "pint",
+        "test:lint": "pint --test",
+        "test:types": "phpstan --no-progress",
+        "test:unit": "pest",
+        "test": [
+            "@test:lint",
+            "@test:types",
+            "@test:unit"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
