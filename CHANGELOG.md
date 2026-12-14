@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v2.0.0 - 2026-12-14
 
 - **Breaking:** without an overridden `subscriptions()` hook, the stream now watches `ListChanged::touch()` instead of closing right away.
 - Add `ListChanged::touch()` / `ListChanged::versions()`: notify every open stream with a single cache write, no loop to write.
