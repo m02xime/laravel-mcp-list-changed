@@ -57,6 +57,9 @@ function sseMessages(string $content): array
     foreach (explode("\n\n", trim($content)) as $event) {
         $event = trim($event);
 
+        // Skip SSE comments (heartbeats).
+        $event = implode("\n", array_filter(explode("\n", $event), fn (string $line): bool => ! str_starts_with($line, ':')));
+
         if ($event !== '') {
             $messages[] = json_decode(trim(substr($event, strlen('data: '))), true);
         }

@@ -74,6 +74,19 @@ final class Subscription
         return is_string($field) && array_key_exists($field, $this->notifications);
     }
 
+    /**
+     * The honored lists, as ListChanged names them (tools, prompts, resources).
+     *
+     * @return array<int, string>
+     */
+    public function lists(): array
+    {
+        return array_map(
+            fn (string $field): string => substr($field, 0, -strlen('ListChanged')),
+            array_keys($this->notifications),
+        );
+    }
+
     public function isEmpty(): bool
     {
         return $this->notifications === [];
