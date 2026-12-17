@@ -7,3 +7,5 @@
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /pint.json export-ignore
+/.claude export-ignore
+/CLAUDE.md export-ignore
